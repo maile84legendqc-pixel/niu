@@ -4,7 +4,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { 
   Mail, 
   ArrowRight, 
@@ -26,19 +26,32 @@ import {
 } from 'lucide-react';
 
 // --- Types ---
-type Tab = 'HOME' | 'ABOUT' | 'VIDEO' | 'POSTER' | 'OPERATION' | 'PHOTO';
-
 // --- Components ---
 
-const Navbar = ({ activeTab, setActiveTab }: { activeTab: Tab, setActiveTab: (t: Tab) => void }) => {
+const Navbar = () => {
+  const [emailCopied, setEmailCopied] = useState(false);
+
+  const copyEmail = () => {
+    navigator.clipboard.writeText('niuyuelzu@163.com');
+    setEmailCopied(true);
+    setTimeout(() => setEmailCopied(false), 2000);
+  };
+
   const tabs = [
-    { id: 'HOME', label: '首页', icon: <Home size={18} /> },
-    { id: 'ABOUT', label: '关于我', icon: <User size={18} /> },
-    { id: 'VIDEO', label: '视频作品', icon: <Video size={18} /> },
-    { id: 'POSTER', label: '海报作品', icon: <ImageIcon size={18} /> },
-    { id: 'OPERATION', label: '账号运营', icon: <BarChart3 size={18} /> },
-    { id: 'PHOTO', label: '摄影作品', icon: <Camera size={18} /> },
+    { id: 'HOME', label: '首页', icon: <Home size={18} />, anchor: 'home' },
+    { id: 'ABOUT', label: '关于我', icon: <User size={18} />, anchor: 'about' },
+    { id: 'VIDEO', label: '视频作品', icon: <Video size={18} />, anchor: 'video' },
+    { id: 'POSTER', label: '海报作品', icon: <ImageIcon size={18} />, anchor: 'poster' },
+    { id: 'OPERATION', label: '账号运营', icon: <BarChart3 size={18} />, anchor: 'operation' },
+    { id: 'PHOTO', label: '摄影作品', icon: <Camera size={18} />, anchor: 'photo' },
   ];
+
+  const scrollTo = (anchor: string) => {
+    const element = document.getElementById(anchor);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
 
   return (
     <nav className="fixed top-8 left-1/2 -translate-x-1/2 z-50 w-[95%] max-w-4xl">
@@ -52,9 +65,8 @@ const Navbar = ({ activeTab, setActiveTab }: { activeTab: Tab, setActiveTab: (t:
           {tabs.map((tab) => (
             <li key={tab.id}>
               <button
-                onClick={() => setActiveTab(tab.id as Tab)}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-full font-bold text-sm transition-all whitespace-nowrap
-                  ${activeTab === tab.id ? 'bg-black text-white' : 'hover:bg-zinc-100 text-zinc-600'}`}
+                onClick={() => scrollTo(tab.anchor)}
+                className="flex items-center gap-2 px-3 py-1.5 rounded-full font-bold text-sm transition-all whitespace-nowrap hover:bg-zinc-100 text-zinc-600"
               >
                 <span className="md:hidden">{tab.icon}</span>
                 <span className="hidden md:inline">{tab.label}</span>
@@ -63,10 +75,18 @@ const Navbar = ({ activeTab, setActiveTab }: { activeTab: Tab, setActiveTab: (t:
           ))}
         </ul>
 
-        <div className="hidden md:flex items-center gap-2">
-          <button className="w-10 h-10 rounded-full border-3 border-black bg-black text-white flex items-center justify-center hover:bg-zinc-800 transition-all">
+        <div className="hidden md:flex items-center gap-2 relative">
+          <button 
+            onClick={copyEmail}
+            className="w-10 h-10 rounded-full border-3 border-black bg-black text-white flex items-center justify-center hover:bg-zinc-800 transition-all relative"
+          >
             <Mail size={18} />
           </button>
+          {emailCopied && (
+            <div className="absolute -bottom-12 left-1/2 -translate-x-1/2 bg-black text-white px-3 py-1 rounded-full text-sm font-bold shadow-brutal-sm">
+              邮箱已复制！
+            </div>
+          )}
         </div>
       </div>
     </nav>
@@ -237,7 +257,7 @@ const HomeView = () => {
   return (
     <div className="pt-32 pb-20 space-y-32">
       {/* Hero Section */}
-      <section className="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-12 items-center">
+      <section id="home" className="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-12 items-center">
         <div className="space-y-8">
           <motion.div 
             initial={{ opacity: 0, x: -20 }}
@@ -332,7 +352,7 @@ const HomeView = () => {
       <div className="border-t-4 border-black" />
 
       {/* About Preview */}
-      <section className="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-20 items-center">
+      <section id="about" className="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-20 items-center">
         <div className="relative order-2 md:order-1">
           <div className="brutal-card aspect-square bg-brutal-red rounded-full overflow-hidden p-0">
              <img 
@@ -391,7 +411,7 @@ const HomeView = () => {
       </section>
 
       {/* Services Grid */}
-      <section className="bg-zinc-50 py-8 brutal-border-y">
+      <section id="video" className="bg-zinc-50 py-8 brutal-border-y">
         <div className="max-w-7xl mx-auto px-6">
           <div className="text-center mb-4 px-4">
             <h2 className="text-4xl md:text-6xl font-display font-black leading-tight">
@@ -450,7 +470,7 @@ const HomeView = () => {
       </section>
 
       {/* Services Grid 2 */}
-      <section className="bg-zinc-50 py-24 brutal-border-t">
+      <section id="poster" className="bg-zinc-50 py-24 brutal-border-t">
         <div className="max-w-7xl mx-auto px-6">
           <div className="text-center mb-16 px-4">
             <h2 className="text-4xl md:text-6xl font-display font-black leading-tight">
@@ -652,7 +672,7 @@ const HomeView = () => {
       </section>
 
       {/* Featured Works */}
-      <section className="bg-zinc-50 py-24 brutal-border-t">
+      <section id="operation" className="bg-zinc-50 py-24 brutal-border-t">
         <div className="max-w-7xl mx-auto px-6">
           <div className="text-center mb-16 px-4">
             <h2 className="text-4xl md:text-6xl font-display font-black leading-tight">
@@ -750,7 +770,7 @@ const HomeView = () => {
       </section>
 
       {/* Photography Gallery */}
-      <section className="bg-zinc-50 py-32 brutal-border-y">
+      <section id="photo" className="bg-zinc-50 py-32 brutal-border-y">
         <div className="max-w-7xl mx-auto px-6">
           <SectionHeader title="摄影" highlight="作品" color="bg-brutal-blue" />
           
@@ -847,136 +867,15 @@ const HomeView = () => {
   );
 };
 
-const WorkGallery = ({ title, category }: { title: string, category: string }) => {
-  return (
-    <div className="pt-40 pb-20 max-w-7xl mx-auto px-6">
-      <SectionHeader title={title} highlight="作品" color="bg-brutal-blue" />
-      
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {[1, 2, 3, 4, 5, 6].map((i) => (
-          <motion.div 
-            key={i}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.1 }}
-            className="brutal-card p-0 overflow-hidden group"
-          >
-            <div className="aspect-video bg-zinc-100 border-b-3 border-black relative overflow-hidden">
-              <img 
-                src="/我的照片关于我.jpg" 
-                alt="Work" 
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                referrerPolicy="no-referrer"
-              />
-              <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                <button className="brutal-button-white scale-90">View Project</button>
-              </div>
-            </div>
-            <div className="p-6">
-              <div className="flex justify-between items-start mb-4">
-                <h3 className="text-xl font-black">{category} Project #{i}</h3>
-                <span className="text-xs font-bold bg-zinc-100 px-2 py-1 rounded border border-black">2024</span>
-              </div>
-              <p className="text-sm text-zinc-500">A detail description of this creative project, showcasing problem-solving and artistry.</p>
-            </div>
-          </motion.div>
-        ))}
-      </div>
-    </div>
-  );
-};
-
-const AboutSection = () => (
-  <div className="pt-40 pb-20 max-w-7xl mx-auto px-6 space-y-20">
-    <SectionHeader title="About" highlight="Me" color="bg-brutal-yellow" />
-    <div className="grid lg:grid-cols-3 gap-12">
-      <div className="lg:col-span-1">
-        <div className="brutal-card aspect-[4/5] bg-brutal-red p-0 overflow-hidden sticky top-32">
-          <img 
-            src="/我的照片.jpg" 
-            alt="Portrait" 
-            className="w-full h-full object-cover"
-            referrerPolicy="no-referrer"
-          />
-        </div>
-      </div>
-      <div className="lg:col-span-2 space-y-12">
-        <div className="space-y-6">
-          <h3 className="text-4xl font-display font-black">Building digital experiences with a twist.</h3>
-          <p className="text-xl text-zinc-600 leading-relaxed">
-            I am a multi-disciplinary designer specializing in web, video and photography. With over 15 years in the creative industry, I've worked with global brands to boutique startups.
-          </p>
-          <p className="text-xl text-zinc-600 leading-relaxed">
-            My philosophy is simple: Design should be bold, functional, and tell a story that resonates.
-          </p>
-        </div>
-
-        <div className="grid md:grid-cols-2 gap-8">
-          <div className="brutal-card p-8 bg-brutal-blue text-white">
-            <h4 className="text-2xl font-black mb-4">Education</h4>
-            <ul className="space-y-4">
-              <li>
-                <p className="font-bold">Masters in Interaction Design</p>
-                <p className="text-sm opacity-80">New York School of Arts (2010 - 2012)</p>
-              </li>
-              <li>
-                <p className="font-bold">Bachelor of Visual Communications</p>
-                <p className="text-sm opacity-80">RMIT University (2006 - 2009)</p>
-              </li>
-            </ul>
-          </div>
-          <div className="brutal-card p-8 bg-black text-white">
-            <h4 className="text-2xl font-black mb-4">Skills</h4>
-            <div className="flex flex-wrap gap-2 text-sm">
-              {['React', 'UI/UX', 'Video Editing', 'Motion Graphics', 'Photography', 'Brand Strategy', 'Account Growth'].map(skill => (
-                <span key={skill} className="bg-zinc-800 px-3 py-1 rounded">{skill}</span>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-);
-
 // --- Main App ---
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<Tab>('HOME');
-
-  const renderContent = () => {
-    switch (activeTab) {
-      case 'HOME': return <HomeView />;
-      case 'ABOUT': return <AboutSection />;
-      case 'VIDEO': return <WorkGallery title="Video" category="Video Production" />;
-      case 'POSTER': return <WorkGallery title="Poster" category="Graphic Design" />;
-      case 'OPERATION': return <WorkGallery title="Social Media" category="Account Management" />;
-      case 'PHOTO': return <WorkGallery title="摄影" category="视觉艺术" />;
-      default: return <HomeView />;
-    }
-  };
-
-  // Scroll to top on tab change
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [activeTab]);
-
   return (
     <div className="min-h-screen bg-brutal-bg selection:bg-brutal-yellow selection:text-black font-sans">
-      <Navbar activeTab={activeTab} setActiveTab={setActiveTab} />
+      <Navbar />
       
       <main className="relative z-10 w-full overflow-x-hidden">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activeTab}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.3 }}
-          >
-            {renderContent()}
-          </motion.div>
-        </AnimatePresence>
+        <HomeView />
       </main>
 
       {/* Back to top button */}
